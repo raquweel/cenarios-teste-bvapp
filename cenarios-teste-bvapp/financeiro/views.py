@@ -17,17 +17,27 @@ from .services import (
 
 def contas_pagar_list_create(request):
     if request.method == 'POST':
+        tipo = request.POST.get('tipo')
+        num_parcelas_raw = request.POST.get('numero_parcelas', '').strip()
+        intervalo_raw = request.POST.get('intervalo_parcelas', '').strip()
+
+        # [A4] Validação obrigatória para conta Parcelada
+        if tipo == 'Parcelada':
+            if not num_parcelas_raw or not intervalo_raw or int(num_parcelas_raw) <= 1 or int(intervalo_raw) <= 0:
+                messages.error(request, "Informe o número de parcelas e o intervalo corretamente!")
+                return redirect('contas_pagar')
+
         anexo_nome = request.FILES['anexo'].name if 'anexo' in request.FILES else ''
         dados = {
-            "tipo": request.POST.get('tipo'),
+            "tipo": tipo,
             "nome": request.POST.get('nome'),
             "descricao": request.POST.get('descricao'),
             "fornecedor": request.POST.get('fornecedor'),
             "categoria": request.POST.get('categoria'),
             "valor": request.POST.get('valor'),
             "data_lancamento": request.POST.get('data_lancamento'),
-            "numero_parcelas": request.POST.get('numero_parcelas', '1'),
-            "intervalo_parcelas": request.POST.get('intervalo_parcelas', '0'),
+            "numero_parcelas": num_parcelas_raw or '1',
+            "intervalo_parcelas": intervalo_raw or '0',
             "tipo_juros": request.POST.get('tipo_juros'),
             "taxa_juros": request.POST.get('taxa_juros', '0'),
             "anexo": anexo_nome,
