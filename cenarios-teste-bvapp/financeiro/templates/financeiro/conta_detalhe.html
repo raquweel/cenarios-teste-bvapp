@@ -16,9 +16,10 @@
   <ul>
     {% for p in conta.parcelas %}
       <li>Parcela {{ p.numero }} | Valor: R$ {{ p.valor }} | Vencimento: {{ p.vencimento }} | Status: {{ p.status }}</li>
+      <p>Tipo: {{ conta.tipo }} | Periodicidade: {{ conta.intervalo_parcelas }} dias</p>
     {% endfor %}
   </ul>
-  
+
   <h3>Histórico de Alterações</h3>
   <ul>
     {% for h in conta.historico %}

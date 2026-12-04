@@ -1,15 +1,15 @@
 [
   {
-    "id": "e90b1c9c",
+    "id": "2ba00b12",
     "tipo": "Recorrente",
     "nome": "Aluguel Sala",
     "descricao": "Aluguel comercial mensal",
     "fornecedor": "Energisa",
     "categoria": "Utilidades",
-    "valor": "1500.00",
+    "valor": "1650.00",
     "data_lancamento": "61204-02-20",
     "numero_parcelas": 1,
-    "intervalo_parcelas": 0,
+    "intervalo_parcelas": 30,
     "tipo_juros": "Simples",
     "taxa_juros": "0",
     "anexo": "",
@@ -17,15 +17,17 @@
     "parcelas": [
       {
         "numero": "1/1",
-        "valor": "1500.00",
+        "valor": "1650.00",
         "vencimento": "2026-12-04",
         "status": "Aberta"
       }
     ],
-    "removida": false,
-    "motivo_remocao": "",
+    "removida": true,
+    "motivo_remocao": "Encerramento de contrato",
     "historico": [
-      "Cadastrada em 04/12/2026 11:35"
+      "Cadastrada em 04/12/2026 11:39",
+      "Editada em 04/12/2026 11:39",
+      "Removida logicamente: Encerramento de contrato"
     ]
   }
 ]

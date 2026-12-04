@@ -21,10 +21,16 @@ def contas_pagar_list_create(request):
         num_parcelas_raw = request.POST.get('numero_parcelas', '').strip()
         intervalo_raw = request.POST.get('intervalo_parcelas', '').strip()
 
-        # [A4] Validação obrigatória para conta Parcelada
+        # [A4 - UC002] Validação obrigatória para conta Parcelada
         if tipo == 'Parcelada':
             if not num_parcelas_raw or not intervalo_raw or int(num_parcelas_raw) <= 1 or int(intervalo_raw) <= 0:
                 messages.error(request, "Informe o número de parcelas e o intervalo corretamente!")
+                return redirect('contas_pagar')
+
+        # [A4 - UC003] Validação obrigatória para conta Recorrente
+        if tipo == 'Recorrente':
+            if not intervalo_raw or int(intervalo_raw) <= 0:
+                messages.error(request, "Informe o intervalo em dias para conta recorrente!")
                 return redirect('contas_pagar')
 
         anexo_nome = request.FILES['anexo'].name if 'anexo' in request.FILES else ''
