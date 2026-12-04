@@ -1,6 +1,6 @@
 [
   {
-    "id": "902db238",
+    "id": "dded49a0",
     "tipo": "Parcelada",
     "nome": "Compra Notebook",
     "descricao": "Equipamento TI",
@@ -8,16 +8,24 @@
     "categoria": "Utilidades",
     "valor": "300.00",
     "data_lancamento": "61204-02-20",
-    "numero_parcelas": "",
-    "intervalo_parcelas": "",
+    "numero_parcelas": 1,
+    "intervalo_parcelas": 0,
     "tipo_juros": "Simples",
     "taxa_juros": "0",
     "anexo": "",
     "status": "Aberta",
+    "parcelas": [
+      {
+        "numero": "1/1",
+        "valor": "300.00",
+        "vencimento": "2026-12-04",
+        "status": "Aberta"
+      }
+    ],
     "removida": false,
     "motivo_remocao": "",
     "historico": [
-      "Cadastrada em 04/12/2026 11:19"
+      "Cadastrada em 04/12/2026 11:22"
     ]
   }
 ]
