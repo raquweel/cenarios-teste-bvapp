@@ -79,3 +79,67 @@ Ator:
 # Somente o Tesoureiro cadastra e remove contas a pagar. Fornecedor e Categoria vêm dos cadastros existentes.
 # Uma conta única é cadastrada selecionando o tipo Recorrente com intervalo de 0 dias (sem recorrência). 
 # Anexo é opcional (PDF, JPEG, JPG, PNG).
+
+"""
+Autoria: Raquel (raquweel)
+Cenário: UC001 - Manter contas a pagar (RF05012)
+"""
+import json
+import os
+from django.contrib.staticfiles.testing import StaticLiveServerTestCase
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import Select
+
+DATA_FILE = os.path.join('financeiro', 'contas_pagar.json')
+
+class UC001ManterContasPagarTest(StaticLiveServerTestCase):
+    def setUp(self):
+        os.makedirs('financeiro', exist_ok=True)
+        with open(DATA_FILE, 'w', encoding='utf-8') as f:
+            json.dump([], f)
+        self.browser = webdriver.Chrome()
+        self.browser.implicitly_wait(3)
+
+    def tearDown(self):
+        self.browser.quit()
+
+    def test_fp_a1_a2_a3_crud_contas_a_pagar(self):
+        # [FP] Tesoureiro acessa a página de cadastro de contas a pagar
+        self.browser.get(f'{self.live_server_url}/contas-pagar/')
+
+        # Preenche formulário de conta única (Recorrente + intervalo 0)
+        Select(self.browser.find_element(By.NAME, 'tipo')).select_by_visible_text('Recorrente')
+        self.browser.find_element(By.NAME, 'nome').send_keys('Internet Fibra')
+        self.browser.find_element(By.NAME, 'descricao').send_keys('Mensalidade link dedicado')
+        Select(self.browser.find_element(By.NAME, 'fornecedor')).select_by_visible_text('Vivo Empresas')
+        Select(self.browser.find_element(By.NAME, 'categoria')).select_by_visible_text('Telecomunicações')
+        self.browser.find_element(By.NAME, 'valor').send_keys('250.00')
+        self.browser.find_element(By.NAME, 'data_lancamento').send_keys('2026-12-04')
+        self.browser.find_element(By.NAME, 'intervalo_parcelas').clear()
+        self.browser.find_element(By.NAME, 'intervalo_parcelas').send_keys('0')
+        Select(self.browser.find_element(By.NAME, 'tipo_juros')).select_by_visible_text('Simples')
+        self.browser.find_element(By.NAME, 'taxa_juros').send_keys('1.5')
+        Select(self.browser.find_element(By.NAME, 'status')).select_by_visible_text('Aberta')
+
+        self.browser.find_element(By.ID, 'btn-salvar').click()
+
+        # Verifica mensagem de sucesso [FP]
+        body_text = self.browser.find_element(By.TAG_NAME, 'body').text
+        self.assertIn('Conta a pagar cadastrada com sucesso!', body_text)
+        self.assertIn('Internet Fibra', body_text)
+
+        # [A1] Consultar detalhes
+        self.browser.find_element(By.CLASS_NAME, 'btn-detalhes').click()
+        self.assertIn('Mensalidade link dedicado', self.browser.find_element(By.TAG_NAME, 'body').text)
+
+        # [A2] Editar valor da conta
+        self.browser.find_element(By.NAME, 'valor').clear()
+        self.browser.find_element(By.NAME, 'valor').send_keys('299.90')
+        self.browser.find_element(By.ID, 'btn-editar').click()
+        self.assertIn('299.90', self.browser.find_element(By.TAG_NAME, 'body').text)
+
+        # [A3] Remoção lógica com motivo
+        self.browser.find_element(By.NAME, 'motivo_remocao').send_keys('Contrato cancelado')
+        self.browser.find_element(By.ID, 'btn-remover').click()
+        self.assertNotIn('Internet Fibra', self.browser.find_element(By.TAG_NAME, 'body').text)
