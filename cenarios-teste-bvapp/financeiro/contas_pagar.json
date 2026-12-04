@@ -1,25 +1,23 @@
 [
   {
-    "id": "7d0919b5",
-    "tipo": "Recorrente",
-    "nome": "Internet Fibra",
-    "descricao": "Mensalidade link dedicado",
-    "fornecedor": "Vivo Empresas",
-    "categoria": "Telecomunicações",
-    "valor": "299.90",
+    "id": "2006fb71",
+    "tipo": "Parcelada",
+    "nome": "Compra Notebook",
+    "descricao": "Equipamento TI",
+    "fornecedor": "Energisa",
+    "categoria": "Utilidades",
+    "valor": "300.00",
     "data_lancamento": "61204-02-20",
-    "numero_parcelas": "1",
-    "intervalo_parcelas": "0",
+    "numero_parcelas": "",
+    "intervalo_parcelas": "",
     "tipo_juros": "Simples",
-    "taxa_juros": "1.50",
+    "taxa_juros": "0",
     "anexo": "",
     "status": "Aberta",
-    "removida": true,
-    "motivo_remocao": "Contrato cancelado",
+    "removida": false,
+    "motivo_remocao": "",
     "historico": [
-      "Cadastrada em 04/12/2026 01:13",
-      "Editada em 04/12/2026 01:13",
-      "Removida logicamente: Contrato cancelado"
+      "Cadastrada em 04/12/2026 11:14"
     ]
   }
 ]

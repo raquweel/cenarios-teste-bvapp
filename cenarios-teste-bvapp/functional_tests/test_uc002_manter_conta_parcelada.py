@@ -76,3 +76,75 @@ Ator:
 # No cadastro do tipo Parcelada, o tesoureiro informa o valor total, o número de parcelas (> 1) e o 
 # intervalo em dias (> 0). O sistema divide e gera automaticamente as parcelas cuja soma equivale ao 
 # valor total.
+
+"""
+Autoria: Raquel (raquweel)
+Cenário: UC002 - Manter conta a pagar parcelada (RF05012)
+"""
+import json
+import os
+import time
+from django.contrib.staticfiles.testing import StaticLiveServerTestCase
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import Select
+
+DATA_FILE = os.path.join('financeiro', 'contas_pagar.json')
+
+class UC002ManterContaParceladaTest(StaticLiveServerTestCase):
+    def setUp(self):
+        os.makedirs('financeiro', exist_ok=True)
+        with open(DATA_FILE, 'w', encoding='utf-8') as f:
+            json.dump([], f)
+        self.browser = webdriver.Chrome()
+        self.browser.implicitly_wait(3)
+
+    def tearDown(self):
+        self.browser.quit()
+
+    def test_fp_a1_a2_a4_conta_parcelada(self):
+        self.browser.get(f'{self.live_server_url}/contas-pagar/')
+
+        # [A4] Tenta salvar Parcelada sem número de parcelas (>1) ou intervalo (>0)
+        Select(self.browser.find_element(By.NAME, 'tipo')).select_by_visible_text('Parcelada')
+        self.browser.find_element(By.NAME, 'nome').send_keys('Compra Notebook')
+        self.browser.find_element(By.NAME, 'descricao').send_keys('Equipamento TI')
+        self.browser.find_element(By.NAME, 'valor').send_keys('300.00')
+        self.browser.find_element(By.NAME, 'data_lancamento').send_keys('2026-12-04')
+        self.browser.find_element(By.NAME, 'numero_parcelas').clear()
+        self.browser.find_element(By.NAME, 'intervalo_parcelas').clear()
+        self.browser.find_element(By.ID, 'btn-salvar').click()
+        time.sleep(0.3)
+
+        body_erro = self.browser.find_element(By.TAG_NAME, 'body').text
+        self.assertIn('Informe o número de parcelas e o intervalo', body_erro)
+
+        # [FP] Preenche corretamente (3 parcelas de R$ 100,00 com intervalo de 30 dias)
+        Select(self.browser.find_element(By.NAME, 'tipo')).select_by_visible_text('Parcelada')
+        self.browser.find_element(By.NAME, 'nome').send_keys('Compra Notebook')
+        self.browser.find_element(By.NAME, 'descricao').send_keys('Equipamento TI')
+        self.browser.find_element(By.NAME, 'valor').send_keys('300.00')
+        self.browser.find_element(By.NAME, 'data_lancamento').send_keys('2026-12-04')
+        self.browser.find_element(By.NAME, 'numero_parcelas').clear()
+        self.browser.find_element(By.NAME, 'numero_parcelas').send_keys('3')
+        self.browser.find_element(By.NAME, 'intervalo_parcelas').clear()
+        self.browser.find_element(By.NAME, 'intervalo_parcelas').send_keys('30')
+        self.browser.find_element(By.ID, 'btn-salvar').click()
+        time.sleep(0.3)
+
+        self.assertIn('Conta a pagar cadastrada com sucesso!', self.browser.find_element(By.TAG_NAME, 'body').text)
+
+        # [A1] Consulta detalhes e verifica as 3 parcelas de R$ 100.00 geradas
+        self.browser.find_element(By.CLASS_NAME, 'btn-detalhes').click()
+        time.sleep(0.3)
+        detalhe_text = self.browser.find_element(By.TAG_NAME, 'body').text
+        self.assertIn('Parcela 1/3', detalhe_text)
+        self.assertIn('Parcela 3/3', detalhe_text)
+        self.assertIn('100.00', detalhe_text)
+
+        # [A2] Edita valor total para 600.00 e verifica recálculo para 200.00 por parcela
+        self.browser.find_element(By.NAME, 'valor').clear()
+        self.browser.find_element(By.NAME, 'valor').send_keys('600.00')
+        self.browser.find_element(By.ID, 'btn-editar').click()
+        time.sleep(0.3)
+        self.assertIn('200.00', self.browser.find_element(By.TAG_NAME, 'body').text)
