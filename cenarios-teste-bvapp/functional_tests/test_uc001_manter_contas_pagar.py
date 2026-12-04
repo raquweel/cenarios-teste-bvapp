@@ -117,7 +117,7 @@ class UC001ManterContasPagarTest(StaticLiveServerTestCase):
         self.browser.find_element(By.NAME, 'valor').send_keys('250.00')
         self.browser.find_element(By.NAME, 'data_lancamento').send_keys('2026-12-04')
         self.browser.find_element(By.NAME, 'intervalo_parcelas').clear()
-        self.browser.find_element(By.NAME, 'intervalo_parcelas').send_keys('0')
+        self.browser.find_element(By.NAME, 'intervalo_parcelas').send_keys('30')
         Select(self.browser.find_element(By.NAME, 'tipo_juros')).select_by_visible_text('Simples')
         self.browser.find_element(By.NAME, 'taxa_juros').send_keys('1.5')
         Select(self.browser.find_element(By.NAME, 'status')).select_by_visible_text('Aberta')
