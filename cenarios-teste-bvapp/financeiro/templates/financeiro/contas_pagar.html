@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head><meta charset="UTF-8"><title>BVapp - Contas a Pagar</title></head>
+<body>
+  <h1>BVapp - Módulo Financeiro: Contas a Pagar (RF05012)</h1>
+
+  {% for message in messages %}
+    <p style="color: green; font-weight: bold;">{{ message }}</p>
+  {% endfor %}
+
+  <h2>Cadastrar Conta a Pagar</h2>
+  <form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    <label>Tipo:
+      <select name="tipo">
+        <option value="Recorrente">Recorrente</option>
+        <option value="Parcelada">Parcelada</option>
+      </select>
+    </label><br><br>
+    <input type="text" name="nome" placeholder="Nome da conta" required><br><br>
+    <input type="text" name="descricao" placeholder="Descrição" required><br><br>
+    <label>Fornecedor:
+      <select name="fornecedor">
+        <option value="Energisa">Energisa</option>
+        <option value="Vivo Empresas">Vivo Empresas</option>
+        <option value="Fornecedor Padrão">Fornecedor Padrão</option>
+      </select>
+    </label>
+    <label>Categoria:
+      <select name="categoria">
+        <option value="Utilidades">Utilidades</option>
+        <option value="Telecomunicações">Telecomunicações</option>
+        <option value="Manutenção">Manutenção</option>
+      </select>
+    </label><br><br>
+    <input type="number" step="0.01" name="valor" placeholder="Valor (R$)" required>
+    <input type="date" name="data_lancamento" required><br><br>
+    <input type="number" name="numero_parcelas" value="1" placeholder="Nº Parcelas">
+    <input type="number" name="intervalo_parcelas" value="0" placeholder="Intervalo (dias)"><br><br>
+    <label>Tipo de Juros:
+      <select name="tipo_juros">
+        <option value="Simples">Simples</option>
+        <option value="Composto">Composto</option>
+      </select>
+    </label>
+    <input type="number" step="0.1" name="taxa_juros" value="0" placeholder="Taxa (%)"><br><br>
+    <label>Anexo (PDF/JPG/PNG): <input type="file" name="anexo" accept=".pdf,.jpeg,.jpg,.png"></label><br><br>
+    <label>Status:
+      <select name="status">
+        <option value="Aberta">Aberta</option>
+        <option value="Cancelada">Cancelada</option>
+      </select>
+    </label><br><br>
+    <button type="submit" id="btn-salvar">Salvar</button>
+    <button type="reset">Cancelar</button>
+  </form>
+
+  <hr>
+  <h2>Contas a Pagar Cadastradas (RF05020)</h2>
+  <ul>
+    {% for c in contas %}
+      <li>
+        <strong>{{ c.nome }}</strong> | Fornecedor: {{ c.fornecedor }} | R$ {{ c.valor }} | Status: {{ c.status }}
+        <a href="/contas-pagar/{{ c.id }}/" class="btn-detalhes">[Consultar Detalhes]</a>
+      </li>
+    {% empty %}
+      <li>Nenhuma conta cadastrada.</li>
+    {% endfor %}
+  </ul>
+</body>
+</html>

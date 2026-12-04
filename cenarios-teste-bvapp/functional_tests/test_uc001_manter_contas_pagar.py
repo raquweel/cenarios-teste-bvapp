@@ -85,6 +85,7 @@ Cenário: UC001 - Manter contas a pagar (RF05012)
 """
 import json
 import os
+import time
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from selenium import webdriver
 from selenium.webdriver.common.by import By
@@ -138,7 +139,10 @@ class UC001ManterContasPagarTest(StaticLiveServerTestCase):
         self.browser.find_element(By.ID, 'btn-editar').click()
         self.assertIn('299.90', self.browser.find_element(By.TAG_NAME, 'body').text)
 
-        # [A3] Remoção lógica com motivo
+       # [A3] Remoção lógica com motivo
         self.browser.find_element(By.NAME, 'motivo_remocao').send_keys('Contrato cancelado')
         self.browser.find_element(By.ID, 'btn-remover').click()
-        self.assertNotIn('Internet Fibra', self.browser.find_element(By.TAG_NAME, 'body').text)
+        time.sleep(0.5)
+        body_final = self.browser.find_element(By.TAG_NAME, 'body').text
+        self.assertIn('Conta removida logicamente!', body_final)
+        self.assertNotIn('Internet Fibra', body_final)

@@ -16,7 +16,11 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
+from financeiro import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('', views.contas_pagar_list_create, name='home'),
+    path('contas-pagar/', views.contas_pagar_list_create, name='contas_pagar'),
+    path('contas-pagar/<str:conta_id>/', views.conta_pagar_detalhe, name='conta_detalhe'),
 ]
